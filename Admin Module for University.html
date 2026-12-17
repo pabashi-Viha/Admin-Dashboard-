@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin Dashboard – Lecture Schedule Management</title>
+<meta name="claude:search" content="Clickable prototype of a university lecture schedule admin dashboard. Admins view ongoing and upcoming lectures, book lecture halls, create daily timetables, review approved schedules and send notifications. Resembles a campus admin panel or Figma prototype.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#F4F6FA;--surf:#fff;--side:#fff;--ink:#14213D;--mute:#667085;--line:#E3E8F0;--pri:#1B4F8F;--pri-h:#153F73;--soft:#E8F0FB;--ok:#117A4D;--okbg:#E3F5EC;--warn:#9A5B00;--warnbg:#FFF1D6;--live:#B42318;--livebg:#FDE8E6;--c1:#2563EB;--c1b:#E0EAFF;--c2:#059669;--c2b:#D9F5E8;--c3:#D97706;--c3b:#FFEBC7;--c4:#7C3AED;--c4b:#EBE2FF;--g1:#1B4F8F;--g2:#4F46E5}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1524;--surf:#161F33;--side:#121A2C;--ink:#E8EDF7;--mute:#9AA6BD;--line:#26324B;--pri:#5B9BF0;--pri-h:#7BB0F5;--soft:#1B2A47;--ok:#4FD39A;--okbg:#12362A;--warn:#F2B552;--warnbg:#3A2C10;--live:#FF8A80;--livebg:#3F1B1B;--c1:#7DB0FF;--c1b:#1B2D52;--c2:#4FD39A;--c2b:#12362A;--c3:#F2B552;--c3b:#3A2C10;--c4:#B79CFF;--c4b:#2A2050;--g1:#16305C;--g2:#2E2A7A}}
+:root[data-theme="dark"]{--bg:#0E1524;--surf:#161F33;--side:#121A2C;--ink:#E8EDF7;--mute:#9AA6BD;--line:#26324B;--pri:#5B9BF0;--pri-h:#7BB0F5;--soft:#1B2A47;--ok:#4FD39A;--okbg:#12362A;--warn:#F2B552;--warnbg:#3A2C10;--live:#FF8A80;--livebg:#3F1B1B;--c1:#7DB0FF;--c1b:#1B2D52;--c2:#4FD39A;--c2b:#12362A;--c3:#F2B552;--c3b:#3A2C10;--c4:#B79CFF;--c4b:#2A2050;--g1:#16305C;--g2:#2E2A7A}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+.top{height:64px;background:var(--surf);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.02em;font-size:16px}
+.logo{background:var(--pri);color:#fff;border-radius:10px;width:40px;height:40px;display:grid;place-items:center;font-weight:800}
+.tr{display:flex;gap:12px;align-items:center;position:relative}
+.ib,.who{background:var(--surf);border:1px solid var(--line);border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:8px;height:40px;padding:0 12px}
+.ib{width:40px;justify-content:center;padding:0;position:relative}
+.dot{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--live)}
+.pop{position:absolute;right:0;top:48px;background:var(--surf);border:1px solid var(--line);border-radius:12px;min-width:250px;box-shadow:0 12px 32px rgba(10,20,40,.18);padding:8px;display:none}
+.pop.on{display:block}.pop a,.pop button{display:block;width:100%;text-align:left;background:none;border:0;padding:10px;border-radius:8px;cursor:pointer}
+.pop a:hover,.pop button:hover{background:var(--soft)}.pop small{color:var(--mute);display:block}
+.wrap{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 64px)}
+.side{background:var(--side);border-right:1px solid var(--line);padding:24px 14px}
+.prof{text-align:center;margin-bottom:24px}
+.av{width:68px;height:68px;border-radius:50%;background:var(--soft);color:var(--pri);display:grid;place-items:center;margin:0 auto 8px;font-weight:800;font-size:22px}
+.prof b{display:block}.prof small{color:var(--mute)}
+.nav a{display:flex;gap:12px;align-items:center;padding:11px 12px;border-radius:10px;color:var(--mute);font-weight:500;margin-bottom:2px}
+.nav a:hover{background:var(--bg);color:var(--ink)}
+.nav a.on{background:var(--soft);color:var(--pri);font-weight:700}
+.nav hr{border:0;border-top:1px solid var(--line);margin:14px 4px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{padding:32px;min-width:0}
+h1{font-size:24px;margin:0 0 4px;font-weight:800}h2{font-size:16px;margin:0 0 16px}.sub{color:var(--mute);margin:0 0 24px}
+.stats{display:flex;gap:16px;flex-wrap:wrap;margin:24px 0 32px}
+.stat{flex:1 1 200px;max-width:260px;background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;gap:14px;align-items:center}
+.stat .ic{width:48px;height:48px;border-radius:12px;background:var(--soft);color:var(--pri);display:grid;place-items:center}
+.stat b{font-size:28px;line-height:1;display:block;font-weight:800}.stat span{color:var(--mute);font-size:13px}
+.qa{display:grid;grid-template-columns:repeat(2,minmax(0,250px));gap:16px}
+.q{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:22px 18px;display:flex;gap:14px;align-items:center;cursor:pointer;font-weight:600;text-align:left;transition:border-color .15s,transform .15s}
+.q:hover{border-color:var(--pri);transform:translateY(-2px)}
+.q .ic{width:44px;height:44px;border-radius:12px;background:var(--soft);color:var(--pri);display:grid;place-items:center}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:640px}
+th{background:var(--bg);text-align:left;font-weight:600;color:var(--mute);padding:14px 16px;font-size:13px;border-bottom:1px solid var(--line)}
+td{padding:14px 16px;border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--bg)}
+.na{color:var(--warn);font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.live{background:var(--livebg);color:var(--live)}
+.pill.live:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.btn{border:1px solid var(--line);background:var(--surf);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--pri);color:var(--pri)}
+.btn.p{background:var(--pri);border-color:var(--pri);color:#fff}.btn.p:hover{background:var(--pri-h);color:#fff}
+.btn.sm{padding:6px 12px;font-size:13px}.acts{display:flex;gap:8px}
+.tools{display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.tools input,.tools select{height:42px;border:1px solid var(--line);background:var(--surf);border-radius:10px;padding:0 12px}.tools input{flex:1 1 220px;max-width:300px}
+.pg{display:flex;justify-content:flex-end;align-items:center;gap:14px;margin-top:16px;color:var(--mute)}
+.pg button{background:none;border:0;cursor:pointer;padding:4px 8px;border-radius:6px}.pg .cur{font-weight:700;color:var(--pri);background:var(--soft)}
+.form{padding:28px;max-width:640px}.form.w{max-width:none}
+.f{margin-bottom:18px}label{display:block;font-weight:600;margin-bottom:6px}
+.f input,.f select,.f textarea{width:100%;height:44px;border:1px solid var(--line);background:var(--surf);border-radius:10px;padding:0 12px}
+.f textarea{height:110px;padding:10px 12px;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus,.btn:focus-visible,.q:focus-visible,.nav a:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+.err{color:var(--live);font-size:12px;margin-top:4px;display:none}.f.bad .err{display:block}.f.bad input,.f.bad select,.f.bad textarea{border-color:var(--live)}
+.cnt{text-align:right;color:var(--mute);font-size:12px;margin-top:4px}
+.fa{display:flex;gap:12px;margin-top:8px}
+.grid{display:grid;grid-template-columns:140px repeat(4,1fr);gap:0;min-width:620px}
+.grid div{padding:12px 14px;border-bottom:1px solid var(--line)}.grid .h{background:var(--bg);color:var(--mute);font-weight:600;font-size:13px}
+.free{color:var(--ok);font-weight:600}.busy{color:var(--mute)}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:50;font-weight:600}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.out{min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px}
+.out .card{padding:40px;max-width:380px}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+@media(max-width:760px){.wrap{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid var(--line);padding:12px}.prof{display:none}.nav{display:flex;overflow-x:auto;gap:4px}.nav a{white-space:nowrap}.nav hr{display:none}main{padding:20px 16px}.qa{grid-template-columns:1fr}.who span{display:none}}
+@media print{.top,.side,.tools,.pg,.acts{display:none}.wrap{display:block}}
+
+/* ---- colour layer ---- */
+.top{background:linear-gradient(90deg,var(--g1),var(--g2));border-bottom:0;color:#fff}
+.top .logo{background:#fff;color:var(--g1)}
+.top .ib,.top .who{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);color:#fff}
+.top .ib:hover,.top .who:hover{background:rgba(255,255,255,.24)}
+.top .dot{border:2px solid var(--g2)}
+.pop{color:var(--ink)}
+.side{background:linear-gradient(180deg,var(--soft),var(--side) 55%)}
+.av{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;box-shadow:0 6px 16px rgba(79,70,229,.3)}
+.nav a.on{background:var(--surf);box-shadow:inset 4px 0 0 var(--pri),0 2px 8px rgba(20,33,61,.08)}
+.nav a:nth-child(1) svg{color:var(--c1)}.nav a:nth-child(2) svg{color:var(--live)}.nav a:nth-child(3) svg{color:var(--c3)}.nav a:nth-child(4) svg{color:var(--c2)}
+.stat{border-top:4px solid var(--c1)}.stat:nth-child(2){border-top-color:var(--c2)}.stat:nth-child(3){border-top-color:var(--c3)}
+.stat .ic{background:var(--c1b);color:var(--c1)}.stat:nth-child(2) .ic{background:var(--c2b);color:var(--c2)}.stat:nth-child(3) .ic{background:var(--c3b);color:var(--c3)}
+.stat:nth-child(1) b{color:var(--c1)}.stat:nth-child(2) b{color:var(--c2)}.stat:nth-child(3) b{color:var(--c3)}
+.q:nth-child(1) .ic{background:var(--c1b);color:var(--c1)}.q:nth-child(2) .ic{background:var(--c4b);color:var(--c4)}
+.q:nth-child(3) .ic{background:var(--c3b);color:var(--c3)}.q:nth-child(4) .ic{background:var(--c2b);color:var(--c2)}
+.q:nth-child(1):hover{border-color:var(--c1)}.q:nth-child(2):hover{border-color:var(--c4)}.q:nth-child(3):hover{border-color:var(--c3)}.q:nth-child(4):hover{border-color:var(--c2)}
+h1{color:var(--pri)}
+th{background:var(--soft);color:var(--pri)}
+tbody tr:hover td{background:var(--soft)}
+.btn.p{background:linear-gradient(135deg,var(--g1),var(--g2));border-color:transparent}
+.btn.p:hover{background:linear-gradient(135deg,var(--g2),var(--g1));filter:brightness(1.08)}
+.card.form{border-top:4px solid var(--c4)}
+.pill.ok{background:var(--okbg);color:var(--ok)}
+.grid .h{background:var(--soft);color:var(--pri)}
+.free{background:var(--okbg)}.busy{background:var(--livebg);color:var(--live)}
+body{background:radial-gradient(900px 400px at 100% 0,var(--c4b),transparent 70%),var(--bg)}
+/* ---- sign-in ---- */
+.auth{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr;background:var(--bg)}
+.auth-art{background:linear-gradient(145deg,var(--g1),var(--g2) 60%,#7C3AED);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.auth-art:before,.auth-art:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.08)}
+.auth-art:before{width:380px;height:380px;right:-120px;top:-100px}.auth-art:after{width:300px;height:300px;left:-90px;bottom:-110px}
+.auth-art .brand{position:relative;z-index:1}.auth-art .logo{background:#fff;color:var(--g1)}
+.auth-art h2{font-size:34px;line-height:1.2;font-weight:800;margin:0 0 12px;position:relative;z-index:1}
+.auth-art p{margin:0;opacity:.85;max-width:380px;position:relative;z-index:1}
+.auth-art .chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;position:relative;z-index:1}
+.chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:6px 14px;font-weight:600;font-size:13px}
+.auth-form{display:grid;place-items:center;padding:32px 24px}
+.auth-box{width:100%;max-width:400px}
+.auth-box h1{margin-bottom:4px}.auth-box .f{margin-bottom:16px}
+.pw{position:relative}.pw input{padding-right:64px!important}
+.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--pri);font-weight:700;cursor:pointer;padding:6px 8px;border-radius:8px}
+.pw button:hover{background:var(--soft)}
+.row{display:flex;justify-content:space-between;align-items:center;margin:4px 0 20px}
+.row label{display:flex;gap:8px;align-items:center;margin:0;font-weight:500;cursor:pointer}
+.row input{width:16px;height:16px;accent-color:var(--pri)}
+.row a{color:var(--pri);font-weight:600}
+.auth-box .btn.p{width:100%;height:46px;font-size:15px}
+@media(max-width:860px){.auth{grid-template-columns:1fr}.auth-art{padding:28px 24px;min-height:0}.auth-art h2{font-size:24px}.auth-art .chips{display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="toast" role="status"></div>
+<script>
+const I={
+dash:'<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',
+live:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+up:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',
+ok:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M9 15l2 2 4-4"/>',
+out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+chev:'<path d="M6 9l6 6 6-6"/>',
+hall:'<path d="M3 21h18M5 21V10M19 21V10M9 21V10M15 21V10M2 10l10-7 10 7z"/>',
+send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',
+srch:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24">${I[n]}</svg>`;
+const S={
+halls:['LH-1','LH-2','LH-3','LH-4'],
+up:[
+{d:'22/05/2024',t:'08:30 - 10:30',c:'Object Oriented Programming',l:'Dr. Ranasinghe',h:null},
+{d:'22/05/2024',t:'11:00 - 13:00',c:'Database Management Systems',l:'Ms. Silva',h:'LH-2'},
+{d:'22/05/2024',t:'13:30 - 15:30',c:'Web Application Development',l:'Mr. Fernando',h:'LH-4'},
+{d:'23/05/2024',t:'09:00 - 11:00',c:'Software Engineering',l:'Prof. Perera',h:null},
+{d:'23/05/2024',t:'11:30 - 13:30',c:'IT Project Management',l:'Mrs. Jayawardena',h:'LH-1'}],
+live:[['08:30 - 10:30','Data Structures','Mr. Perera','LH-1'],['10:00 - 12:00','Database Systems','Ms. Silva','LH-3'],['13:00 - 15:00','Web Technologies','Mr. Fernando','LH-2']],
+appr:[['21/05/2024','08:30 - 10:30','Data Structures','Mr. Perera','LH-1'],['21/05/2024','10:30 - 12:30','Database Systems','Ms. Silva','LH-3'],['21/05/2024','13:00 - 15:00','Web Technologies','Mr. Fernando','LH-2'],['22/05/2024','08:30 - 10:30','Object Oriented Programming','Dr. Ranasinghe','LH-4']],
+slots:['08:30 - 10:30','11:00 - 13:00','13:30 - 15:30'],
+courses:['Object Oriented Programming','Database Management Systems','Web Application Development','Software Engineering','IT Project Management'],
+lects:['Dr. Ranasinghe','Ms. Silva','Mr. Fernando','Prof. Perera','Mrs. Jayawardena'],
+pre:null,auth:false};
+const opt=(a,ph,sel)=>`<option value="">${ph}</option>`+a.map(x=>`<option ${x===sel?'selected':''}>${x}</option>`).join('');
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.x);toast.x=setTimeout(()=>t.classList.remove('on'),2400)}
+function go(p){location.hash=p}
+const NAV=[['dashboard','Dashboard','dash'],['ongoing','Ongoing Lectures','live'],['upcoming','Upcoming','up'],['approved','Approved Schedules','ok']];
+const FORM=['book','timetable','notify','availability'];
+
+const V={
+dashboard:()=>`<h1>Dashboard</h1><div class="stats">
+<div class="stat"><div class="ic">${ic('ok')}</div><div><b>12</b><span>Approved Schedules</span></div></div>
+<div class="stat"><div class="ic">${ic('hall')}</div><div><b>04</b><span>Available Halls</span></div></div>
+<div class="stat"><div class="ic">${ic('up')}</div><div><b>08</b><span>Tomorrow’s Lectures</span></div></div></div>
+<h2>Quick Actions</h2><div class="qa">
+<button class="q" onclick="go('timetable')"><span class="ic">${ic('up')}</span>Create Daily Timetable</button>
+<button class="q" onclick="S.pre=null;go('book')"><span class="ic">${ic('hall')}</span>Book Lecture Hall</button>
+<button class="q" onclick="go('notify')"><span class="ic">${ic('send')}</span>Send Notifications</button>
+<button class="q" onclick="go('availability')"><span class="ic">${ic('srch')}</span>Hall Availability</button></div>`,
+ongoing:()=>`<h1>Ongoing Lectures</h1><p class="sub">Lectures happening right now.</p><div class="card tw"><table><thead><tr><th>#</th><th>Time</th><th>Course / Subject</th><th>Lecturer</th><th>Hall</th><th>Status</th></tr></thead><tbody>
+${S.live.map((r,i)=>`<tr><td>${i+1}</td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><span class="pill live">In Progress</span></td></tr>`).join('')}</tbody></table></div>`,
+upcoming:()=>`<h1>Upcoming</h1><p class="sub">Assign a hall to any lecture marked “Not Assigned”.</p><div class="card tw"><table><thead><tr><th>#</th><th>Date &amp; Time</th><th>Course / Subject</th><th>Lecturer</th><th>Hall</th><th>Action</th></tr></thead><tbody>
+${S.up.map((r,i)=>`<tr><td>${i+1}</td><td>${r.d}&nbsp;&nbsp;${r.t}</td><td>${r.c}</td><td>${r.l}</td><td>${r.h||'<span class="na">Not Assigned</span>'}</td>
+<td><div class="acts">${r.h?'':`<button class="btn p sm" onclick="S.pre=${i};go('book')">Book Hall</button>`}<button class="btn sm" onclick="view(${i})">View</button></div></td></tr>`).join('')}</tbody></table></div>`,
+approved:()=>{S.q=S.q||'';return `<h1>Approved Schedules</h1><p class="sub">List of Approved Lecture Schedules</p>
+<div class="tools"><input id="sq" placeholder="Search schedules..." value="${S.q}" oninput="S.q=this.value;fill()" aria-label="Search schedules">
+<select id="sf" onchange="fill()" aria-label="Filter"><option value="">Filter by Lecturer / Course</option>${[...new Set(S.appr.map(r=>r[3]))].map(x=>`<option>${x}</option>`).join('')}</select>
+<button class="btn" onclick="toast('Date range picker: 21/05/2024 – 22/05/2024')">Date Range</button></div>
+<div class="card tw"><table><thead><tr><th>#</th><th>Date</th><th>Time</th><th>Course / Subject</th><th>Lecturer</th><th>Hall</th><th>Status</th><th>Action</th></tr></thead><tbody id="ab"></tbody></table></div>
+<div class="pg"><button onclick="toast('Already on first page')" aria-label="Previous">‹</button><button class="cur">1</button><button onclick="toast('Page 2 of 2')">2</button><button onclick="toast('Page 2 of 2')" aria-label="Next">›</button><span>showing 1-4 of 12 entries</span></div>`},
+book:()=>{const p=S.pre!=null?S.up[S.pre]:null;return `<h1>Book Lecture Hall</h1><br><div class="card form"><h2>Booking Details</h2>
+<div class="f"><label>Course / Subject</label><select id="bc">${opt(S.courses,'Select Course / Subject',p&&p.c)}</select><div class="err">Choose a course.</div></div>
+<div class="f"><label>Date</label><input id="bd" type="date" value="${p?p.d.split('/').reverse().join('-'):''}"><div class="err">Pick a date.</div></div>
+<div class="f"><label>Time Slot</label><select id="bt">${opt(S.slots,'Select Time Slot',p&&p.t)}</select><div class="err">Choose a time slot.</div></div>
+<div class="f"><label>Select Lecture Hall</label><select id="bh">${opt(S.halls,'Select Available Lecture Hall (e.g., LH-1, LH-2, LH-3)')}</select><div class="err">Choose a hall.</div></div>
+<div class="f"><label>Purpose / Reason</label><textarea id="bp" placeholder="Enter purpose or booking notes..."></textarea></div>
+<div class="fa"><button class="btn p" onclick="saveBook()">Confirm Booking</button><button class="btn" onclick="S.pre=null;history.back()">Cancel</button></div></div>`},
+timetable:()=>`<h1>Create Daily Timetable</h1><br><div class="card form w"><h2>Timetable Details</h2><div style="max-width:640px">
+<div class="f"><label>Date</label><input id="td" type="date"><div class="err">Pick a date.</div></div>
+<div class="f"><label>Time Slot</label><select id="tt">${opt(S.slots,'Select Time Slot')}</select><div class="err">Choose a time slot.</div></div>
+<div class="f"><label>Course / Subject</label><select id="tc">${opt(S.courses,'Select Course / Subject')}</select><input id="ts" placeholder="Enter Subject" style="margin-top:8px"><div class="err">Choose or enter a subject.</div></div>
+<div class="f"><label>Lecturer</label><select id="tl">${opt(S.lects,'Select Lecturer')}</select><div class="err">Choose a lecturer.</div></div>
+<div class="f"><label>Lecture Hall</label><select id="th">${opt(S.halls,'Select Lecture Hall')}</select><div class="err">Choose a hall.</div></div>
+<div class="fa"><button class="btn p" onclick="saveTT()">Save Timetable</button><button class="btn" onclick="history.back()">Cancel</button></div></div></div>`,
+notify:()=>`<h1>Send Notifications</h1><br><div class="card form w"><h2>Compose Notification</h2>
+<div class="f"><label>Recipient Group</label><select id="nr">${opt(['All Students','Lecturers','Batch 2022','Batch 2023'],'Select Recipient Group (e.g. All Students, Lecturers, Batches)')}</select><div class="err">Choose who should receive this.</div></div>
+<div class="f"><label>Subject / Title</label><input id="ns" placeholder="Enter notification subject / title"><div class="err">Add a title.</div></div>
+<div class="f"><label>Message</label><textarea id="nm" maxlength="500" placeholder="Type your notification message here..." oninput="document.getElementById('cn').textContent=this.value.length+' / 500 characters'"></textarea><div class="cnt" id="cn">0 / 500 characters</div><div class="err">Write a message.</div></div>
+<div class="fa"><button class="btn p" onclick="saveN()" style="display:flex;gap:8px;align-items:center">${ic('send')}Send Notification</button><button class="btn" onclick="history.back()">Cancel</button></div></div>`,
+availability:()=>{const busy={'LH-1':[0,1],'LH-2':[1,2],'LH-3':[0],'LH-4':[2]};return `<h1>Hall Availability</h1><p class="sub">22/05/2024 · select a free slot to book it.</p><div class="card tw"><div class="grid"><div class="h">Hall</div>${S.slots.map(s=>`<div class="h">${s}</div>`).join('')}<div class="h"></div>
+${S.halls.map(h=>S.slots.map((s,i)=>i?'':'').join('')+`<div><b>${h}</b></div>`+S.slots.map((s,i)=>busy[h].includes(i)?`<div class="busy">Booked</div>`:`<div class="free"><a href="#book" onclick="S.pre=null">Free</a></div>`).join('')+'<div></div>').join('')}</div></div>`}};
+
+function view(i){const r=S.up[i];toast(`${r.c} · ${r.t} · ${r.h||'Hall not assigned'}`)}
+function fill(){const b=document.getElementById('ab');if(!b)return;const q=(S.q||'').toLowerCase(),f=document.getElementById('sf').value;
+const rows=S.appr.filter(r=>r.join(' ').toLowerCase().includes(q)&&(!f||r[3]===f));
+b.innerHTML=rows.length?rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td><span class="pill ok">✓ Approved</span></td><td><div class="acts"><button class="btn sm" onclick="toast('Opening ${r[2]}')">View</button><button class="btn sm" onclick="window.print()">Print</button></div></td></tr>`).join(''):`<tr><td colspan="8" class="empty">No schedules match. Try a different search or clear the filter.</td></tr>`}
+function chk(ids){let ok=true;ids.forEach(id=>{const e=document.getElementById(id),f=e.closest('.f');const bad=!e.value.trim();f.classList.toggle('bad',bad);if(bad)ok=false});return ok}
+function saveBook(){if(!chk(['bc','bd','bt','bh']))return;if(S.pre!=null)S.up[S.pre].h=document.getElementById('bh').value;const h=document.getElementById('bh').value;S.pre=null;toast(`Hall ${h} booked`);go('upcoming')}
+function saveTT(){if(!chk(['td','tt','tl','th']))return;if(!document.getElementById('tc').value&&!document.getElementById('ts').value.trim()){document.getElementById('tc').closest('.f').classList.add('bad');return}toast('Timetable saved');go('dashboard')}
+function saveN(){if(!chk(['nr','ns','nm']))return;toast('Notification sent');go('dashboard')}
+function pop(id){document.querySelectorAll('.pop').forEach(p=>p.id===id?p.classList.toggle('on'):p.classList.remove('on'))}
+function doLogin(){if(!chk(['lu','lp']))return;S.auth=true;toast('Signed in successfully');go('dashboard')}
+function theme(){const r=document.documentElement,d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=d?'light':'dark'}
+
+function render(){
+ const p=(location.hash.slice(1)||'dashboard');
+ if(p==='login'||(!S.auth&&p!=='logout')){if(S.auth){go('dashboard');return}if(p!=='login'){history.replaceState(null,'','#login')}
+  document.title='Sign In – Admin Dashboard';
+  document.getElementById('app').innerHTML=`<div class="auth"><section class="auth-art"><div class="brand"><span class="logo">03</span>ADMIN DASHBOARD</div>
+  <div><h2>Lecture Schedule Management</h2><p>Book lecture halls, create daily timetables, review approved schedules and send notifications.</p>
+  <div class="chips"><span class="chip">Ongoing Lectures</span><span class="chip">Upcoming</span><span class="chip">Approved Schedules</span></div></div><small style="opacity:.7;position:relative;z-index:1">&copy; 2024 Admin Module</small></section>
+  <section class="auth-form"><div class="auth-box"><h1>Sign in</h1><p class="sub">Welcome back. Please enter your admin credentials.</p>
+  <div class="f"><label for="lu">Username or Email</label><input id="lu" autocomplete="username" placeholder="Enter your username or email" onkeydown="if(event.key==='Enter')doLogin()"><div class="err">Enter your username or email.</div></div>
+  <div class="f"><label for="lp">Password</label><div class="pw"><input id="lp" type="password" autocomplete="current-password" placeholder="Enter your password" onkeydown="if(event.key==='Enter')doLogin()"><button type="button" onclick="const i=document.getElementById('lp');const h=i.type==='password';i.type=h?'text':'password';this.textContent=h?'Hide':'Show'">Show</button></div><div class="err">Enter your password.</div></div>
+  <div class="row"><label><input type="checkbox" id="lr">Remember me</label><a href="#login" onclick="toast('Password reset link sent to your admin email');return false">Forgot password?</a></div>
+  <button class="btn p" onclick="doLogin()">Sign In</button></div></section></div>`;document.getElementById('lu').focus();return}
+ if(p==='logout'){S.auth=false;document.getElementById('app').innerHTML=`<div class="out"><div class="card"><div class="logo" style="margin:0 auto 16px">03</div><h1>You’ve signed out</h1><p class="sub">See you next time.</p><button class="btn p" onclick="go('login')">Sign in again</button></div></div>`;return}
+ const v=V[p]?p:'dashboard';
+ const act={book:'dashboard',timetable:'dashboard',notify:'dashboard',availability:'dashboard'}[v]||v;
+ document.getElementById('app').innerHTML=`
+ <header class="top"><a class="brand" href="#dashboard"><span class="logo">03</span>ADMIN DASHBOARD</a>
+ <div class="tr"><button class="ib" aria-label="Notifications" onclick="pop('np')">${ic('bell')}<span class="dot"></span></button>
+ <button class="who" onclick="pop('up')">${ic('user')}<span>Admin</span>${ic('chev')}</button>
+ <div class="pop" id="np"><a href="#upcoming"><b>2 lectures need a hall</b><small>Object Oriented Programming, Software Engineering</small></a><a href="#approved"><b>New schedule approved</b><small>Course Director forwarded 1 schedule</small></a></div>
+ <div class="pop" id="up"><button onclick="theme()">Switch light / dark</button><a href="#logout">Log out</a></div></div></header>
+ <div class="wrap"><aside class="side"><div class="prof"><div class="av">A</div><b>Admin</b><small>Lecture Scheduling</small></div>
+ <nav class="nav">${NAV.map(n=>`<a href="#${n[0]}" class="${act===n[0]?'on':''}">${ic(n[2])}${n[1]}</a>`).join('')}<hr><a href="#logout">${ic('out')}Logout</a></nav></aside>
+ <main>${V[v]()}</main></div>`;
+ if(v==='approved')fill();scrollTo(0,0);
+}
+addEventListener('hashchange',render);render();
+</script>
+</body>
+</html>
